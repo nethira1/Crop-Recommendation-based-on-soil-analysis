@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Activity History{% endblock %}
+{% block extra_css %}
+<style>
+  .timeline { border-left: 3px solid #1a7a4a; padding-left: 20px; margin-left: 20px; position: relative; }
+  .timeline-item { margin-bottom: 25px; position: relative; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -28.5px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: #1a7a4a; border: 2px solid white; box-shadow: 0 0 0 2px #1a7a4a;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h2><i class="fas fa-history me-2"></i>Activity History</h2>
+    <p>Timeline of all your actions on the CropAdvisor platform.</p>
+  </div>
+  <a href="{{ url_for('farmer_profile') }}" class="btn btn-outline-success bg-white fw-bold">
+    <i class="fas fa-user-circle me-2"></i>Back to Profile
+  </a>
+</div>
+
+<div class="card shadow-sm border-0 mt-3 p-4">
+  {% if history %}
+    <div class="timeline mt-3">
+      {% for item in history %}
+      <div class="timeline-item">
+        <div class="text-muted small fw-bold mb-1">{{ item.timestamp }}</div>
+        <div class="card bg-light border-0">
+          <div class="card-body py-2 px-3">
+            {% if item.activity_type == 'crop_prediction' %}
+              <strong><i class="fas fa-seedling text-success me-2"></i>Predicted Crop:</strong> {{ item.activity_data }}
+            {% elif item.activity_type == 'weather_check' %}
+              <strong><i class="fas fa-cloud text-primary me-2"></i>Checked Weather:</strong> {{ item.activity_data }}
+            {% elif item.activity_type == 'disease_scan' %}
+              <strong><i class="fas fa-stethoscope text-danger me-2"></i>Disease Scan:</strong> Detected {{ item.activity_data }}
+            {% elif item.activity_type == 'market_price' %}
+              <strong><i class="fas fa-store text-warning me-2"></i>Market Check:</strong> Viewed prices for {{ item.activity_data }}
+            {% elif item.activity_type == 'chatbot_query' %}
+              <strong><i class="fas fa-robot text-secondary me-2"></i>Chatbot:</strong> Asked "{{ item.activity_data }}"
+            {% elif item.activity_type == 'soil_map_check' %}
+              <strong><i class="fas fa-map-marker-alt text-info me-2"></i>Soil Map:</strong> Clicked {{ item.activity_data }}
+            {% else %}
+              <strong>Activity:</strong> {{ item.activity_type }} ({{ item.activity_data }})
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="fas fa-folder-open fa-3x mb-3"></i>
+      <h5>No history found.</h5>
+      <p>Your activities will be logged here automatically.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

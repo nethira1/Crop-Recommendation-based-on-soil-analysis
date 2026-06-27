@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Disease Detection{% endblock %}
+{% block extra_css %}
+<style>
+  .upload-area { border: 2px dashed #1a7a4a; padding: 40px; text-align: center; border-radius: 12px; background: #f9fdfa; cursor: pointer; transition: all 0.3s; }
+  .upload-area:hover { background: #e8f5ee; border-color: #0f5c35; }
+  #preview-img { max-width: 100%; max-height: 300px; border-radius: 12px; display: none; margin-top: 15px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2><i class="fas fa-leaf me-2"></i>Crop Disease Detection</h2>
+  <p>Upload a clear image of a crop leaf to detect potential diseases.</p>
+</div>
+
+<div class="row g-4 mt-2 justify-content-center">
+  {% if not result %}
+  <!-- Upload Form -->
+  <div class="col-md-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <form action="/disease-detection" method="POST" enctype="multipart/form-data" id="upload-form">
+          <div class="upload-area" id="upload-box">
+            <i class="fas fa-cloud-upload-alt fa-4x text-success mb-3"></i>
+            <h5 class="fw-bold">Drag & Drop Image Here</h5>
+            <p class="text-muted small">or click to browse (JPG, PNG)</p>
+            <input type="file" name="file" id="file-input" class="d-none" accept="image/*" required>
+            <img id="preview-img" alt="Image Preview" class="shadow-sm">
+          </div>
+          <button type="submit" class="btn btn-green w-100 mt-4 py-2 fs-5 d-none" id="scan-btn">
+            <i class="fas fa-search me-2"></i>Scan Image
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <!-- Results -->
+  <div class="col-md-5">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body text-center">
+        <h5 class="fw-bold text-muted mb-3 border-bottom pb-2">Uploaded Image</h5>
+        <div class="p-3 bg-light rounded" style="border: 1px solid #ddd;">
+           <i class="fas fa-image fa-5x text-secondary mb-2"></i>
+           <p class="mb-0 text-muted">{{ filename }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-7">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header text-white fw-bold {% if result.disease == 'Healthy' %}bg-success{% else %}bg-danger{% endif %}">
+        <i class="fas fa-stethoscope me-2"></i>Diagnosis Report
+      </div>
+      <div class="card-body">
+        <div class="row mb-3 border-bottom pb-3">
+          <div class="col-6">
+            <h6 class="text-muted small fw-bold mb-1">DISEASE DETECTED</h6>
+            <h4 class="fw-bold {% if result.disease == 'Healthy' %}text-success{% else %}text-danger{% endif %}">{{ result.disease }}</h4>
+          </div>
+          <div class="col-6 text-end">
+            <h6 class="text-muted small fw-bold mb-1">CONFIDENCE</h6>
+            <h4 class="fw-bold">{{ result.confidence }}%</h4>
+          </div>
+        </div>
+        
+        <h6 class="fw-bold text-muted mt-3 mb-2">SEVERITY LEVEL</h6>
+        {% if info.severity == 'High' %}
+          <span class="badge bg-danger fs-6 p-2 mb-3">High</span>
+        {% elif info.severity == 'Medium' %}
+          <span class="badge bg-warning text-dark fs-6 p-2 mb-3">Medium</span>
+        {% else %}
+          <span class="badge bg-success fs-6 p-2 mb-3">None</span>
+        {% endif %}
+        
+        <h6 class="fw-bold text-muted mb-2">TREATMENT GUIDE</h6>
+        <div class="p-3 rounded" style="background:#f8f9fa; border-left: 4px solid {% if result.disease == 'Healthy' %}#2ecc71{% else %}#e74c3c{% endif %};">
+          {{ info.treatment }}
+        </div>
+        
+        <div class="mt-4 text-center">
+          <a href="{{ url_for('disease_detection') }}" class="btn btn-outline-success">
+            <i class="fas fa-redo me-2"></i>Scan Another Image
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const uploadBox = document.getElementById('upload-box');
+    const fileInput = document.getElementById('file-input');
+    const previewImg = document.getElementById('preview-img');
+    const scanBtn = document.getElementById('scan-btn');
+    
+    if(uploadBox) {
+      uploadBox.addEventListener('click', () => fileInput.click());
+      
+      fileInput.addEventListener('change', function() {
+        if(this.files && this.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            previewImg.style.display = 'inline-block';
+            scanBtn.classList.remove('d-none');
+            // hide icon and text
+            uploadBox.querySelector('.fa-cloud-upload-alt').style.display = 'none';
+            uploadBox.querySelector('h5').style.display = 'none';
+            uploadBox.querySelector('p').style.display = 'none';
+          }
+          reader.readAsDataURL(this.files[0]);
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

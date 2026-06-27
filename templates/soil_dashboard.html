@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Soil Health Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fas fa-chart-bar me-2"></i>Soil Health Dashboard</h2>
+  <p>Visual analysis of your soil parameters</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="value">{{ score }}<span style="font-size:1rem;">/100</span></div>
+      <div class="label">Soil Health Score</div>
+      <div class="progress mt-2">
+        <div class="progress-bar" style="width:{{ score }}%;background:{% if score>70 %}#1a7a4a{% elif score>40 %}#e6a817{% else %}#c0392b{% endif %}"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3"><div class="stat-card"><div class="value">{{ N }}</div><div class="label">Nitrogen (N) kg/ha</div>
+    <span class="badge mt-1 {% if statuses.N=='Normal' %}bg-success{% elif statuses.N=='Low' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ statuses.N }}</span>
+  </div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="value">{{ P }}</div><div class="label">Phosphorus (P) kg/ha</div>
+    <span class="badge mt-1 {% if statuses.P=='Normal' %}bg-success{% elif statuses.P=='Low' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ statuses.P }}</span>
+  </div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="value">{{ K }}</div><div class="label">Potassium (K) kg/ha</div>
+    <span class="badge mt-1 {% if statuses.K=='Normal' %}bg-success{% elif statuses.K=='Low' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ statuses.K }}</span>
+  </div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-7">
+    <h5 class="fw-semibold mb-3">Parameter Analysis</h5>
+    {% set params = [
+      ('Nitrogen (N)', N, 150, statuses.N),
+      ('Phosphorus (P)', P, 100, statuses.P),
+      ('Potassium (K)', K, 250, statuses.K),
+      ('pH Level', ph, 14, statuses.pH),
+      ('Humidity (%)', hum, 100, statuses.humidity),
+      ('Rainfall (mm)', rain, 400, statuses.rainfall)
+    ] %}
+    {% for name, val, maxval, status in params %}
+    <div class="mb-3">
+      <div class="d-flex justify-content-between mb-1">
+        <span class="fw-semibold small">{{ name }}</span>
+        <span class="small text-muted">{{ val }} &nbsp;
+          <span class="badge {% if status=='Normal' %}bg-success{% elif status=='Low' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ status }}</span>
+        </span>
+      </div>
+      <div class="progress">
+        <div class="progress-bar" role="progressbar"
+          style="width:{{ [((val/maxval)*100)|int, 100]|min }}%;
+          background:{% if status=='Normal' %}#1a7a4a{% elif status=='Low' %}#c0392b{% else %}#e6a817{% endif %}">
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="col-md-5">
+    <div class="p-4 rounded h-100" style="background:#e8f5ee;">
+      <h5 class="fw-semibold mb-3" style="color:#1a7a4a;"><i class="fas fa-lightbulb me-2"></i>Recommendations</h5>
+      {% if statuses.N == 'Low' %}<p class="small mb-2">⚠️ <strong>Low Nitrogen:</strong> Apply Urea or DAP before sowing.</p>{% endif %}
+      {% if statuses.P == 'Low' %}<p class="small mb-2">⚠️ <strong>Low Phosphorus:</strong> Use Single Super Phosphate (SSP).</p>{% endif %}
+      {% if statuses.K == 'Low' %}<p class="small mb-2">⚠️ <strong>Low Potassium:</strong> Apply Muriate of Potash (MOP).</p>{% endif %}
+      {% if statuses.pH == 'Low' %}<p class="small mb-2">⚠️ <strong>Acidic Soil:</strong> Apply agricultural lime to raise pH.</p>{% endif %}
+      {% if statuses.pH == 'High' %}<p class="small mb-2">⚠️ <strong>Alkaline Soil:</strong> Apply gypsum or sulphur to lower pH.</p>{% endif %}
+      {% if statuses.humidity == 'Low' %}<p class="small mb-2">⚠️ <strong>Low Humidity:</strong> Increase irrigation frequency.</p>{% endif %}
+      {% if score > 70 %}<p class="small mb-0 text-success fw-semibold"><i class="fas fa-check-circle me-1"></i>Overall: Good soil health!</p>{% endif %}
+      <hr>
+      <a href="/fertilizer" class="btn btn-green btn-sm w-100 mt-2"><i class="fas fa-flask me-2"></i>View Fertilizer Guide</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

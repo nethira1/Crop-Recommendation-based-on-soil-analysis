@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div><h2><i class="fas fa-history me-2"></i>My Prediction History</h2>
+  <p>All past crop recommendations for your account</p></div>
+</div>
+
+{% if predictions %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead style="background:#e8f5ee;">
+      <tr>
+        <th>#</th><th>Date</th><th>Predicted Crop</th>
+        <th>N</th><th>P</th><th>K</th><th>pH</th>
+        <th>Accuracy</th><th>Report</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for row in predictions %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td class="small text-muted">{{ row['date'] }}</td>
+      <td><strong style="color:#1a7a4a;">🌾 {{ row['predicted_crop'] }}</strong></td>
+      <td>{{ row['N'] }}</td><td>{{ row['P'] }}</td><td>{{ row['K'] }}</td><td>{{ row['pH'] }}</td>
+      <td>
+        <span class="badge px-3 {% if row['accuracy']>=85 %}bg-success{% elif row['accuracy']>=70 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+          {{ row['accuracy'] }}%
+        </span>
+      </td>
+      <td>
+        <a href="/download-report/{{ row['id'] }}" class="btn btn-sm btn-outline-success">
+          <i class="fas fa-file-pdf me-1"></i>PDF
+        </a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="text-center py-5">
+  <div style="font-size:4rem;">📋</div>
+  <h4 class="text-muted mt-3">No predictions yet</h4>
+  <a href="/input" class="btn btn-green mt-3"><i class="fas fa-play me-2"></i>Make First Prediction</a>
+</div>
+{% endif %}
+{% endblock %}

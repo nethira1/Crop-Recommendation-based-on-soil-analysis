@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Profit Calculator{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fas fa-rupee-sign me-2"></i>Crop Profit Calculator</h2>
+  <p>Estimate expected yield and profit for your land</p>
+</div>
+
+<form method="POST" class="row g-3 mb-4">
+  <div class="col-md-4">
+    <label class="form-label fw-semibold">Select Crop</label>
+    <select name="crop" class="form-select" required>
+      {% for c in crops %}<option value="{{ c }}" {% if c==crop.lower() %}selected{% endif %}>{{ c.title() }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label fw-semibold">Land Area (Acres)</label>
+    <input type="number" step="0.1" min="0.1" name="acres" value="{{ acres }}" class="form-control" required>
+  </div>
+  <div class="col-md-4 d-flex align-items-end">
+    <button type="submit" class="btn btn-green w-100"><i class="fas fa-calculator me-2"></i>Calculate Profit</button>
+  </div>
+</form>
+
+{% if result %}
+<hr>
+<h5 class="fw-bold mb-3 mt-4" style="color:#1a7a4a;">Profit Estimate for <span class="text-success">{{ result.crop }}</span> on {{ result.acres }} acres</h5>
+<div class="row g-3">
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card"><div class="value">{{ result.yield_q }}<span style="font-size:1rem;">q</span></div><div class="label">Expected Yield (Quintals)</div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card" style="border-top-color:#2980b9;"><div class="value" style="color:#2980b9;">₹{{ "{:,}".format(result.revenue) }}</div><div class="label">Gross Revenue</div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card" style="border-top-color:#c0392b;"><div class="value" style="color:#c0392b;">₹{{ "{:,}".format(result.cost) }}</div><div class="label">Input Cost</div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card" style="border-top-color:{% if result.profit>0 %}#1a7a4a{% else %}#c0392b{% endif %};">
+      <div class="value" style="color:{% if result.profit>0 %}#1a7a4a{% else %}#c0392b{% endif %};">₹{{ "{:,}".format(result.profit|abs) }}</div>
+      <div class="label">{% if result.profit>0 %}Net Profit{% else %}Net Loss{% endif %} (ROI: {{ result.roi }}%)</div>
+    </div>
+  </div>
+</div>
+<div class="alert alert-success mt-4" style="background:#e8f5ee;border-color:#b2dfca;">
+  <i class="fas fa-info-circle me-2"></i>
+  Calculation based on {{ result.ha }} hectares. Prices from MSP (Minimum Support Price) 2023-24.
+</div>
+{% endif %}
+{% endblock %}

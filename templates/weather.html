@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Weather Advisory{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fas fa-cloud-sun me-2"></i>Weather-Based Advisory</h2>
+  <p>Real-time weather data and 5-day forecast for your location</p>
+</div>
+
+{% if weather.demo %}
+<div class="alert alert-warning"><i class="fas fa-info-circle me-2"></i>
+  Demo mode — Add your OpenWeatherMap API key in <code>modules/weather.py</code> for live data.
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <!-- Current Conditions -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header text-white" style="background:#1a7a4a;">
+        <i class="fas fa-map-marker-alt me-2"></i>{{ weather.city }} — Current Conditions
+      </div>
+      <div class="card-body">
+        <div class="row g-3 text-center mb-3">
+          <div class="col-4">
+            <div style="font-size:2.5rem;">🌡️</div>
+            <div class="fw-bold fs-4">{{ weather.temp }}°C</div>
+            <div class="text-muted small">Temperature</div>
+          </div>
+          <div class="col-4">
+            <div style="font-size:2.5rem;">💧</div>
+            <div class="fw-bold fs-4">{{ weather.humidity }}%</div>
+            <div class="text-muted small">Humidity</div>
+          </div>
+          <div class="col-4">
+            <div style="font-size:2.5rem;">🌧️</div>
+            <div class="fw-bold fs-4">{{ weather.rainfall }}mm</div>
+            <div class="text-muted small">Rainfall</div>
+          </div>
+        </div>
+        <hr>
+        <p class="text-center mb-1"><strong>Condition:</strong> {{ weather.description }}</p>
+        <p class="text-center mb-0">
+          <span class="badge rounded-pill px-3 py-2" style="background:#e8f5ee;color:#1a7a4a;font-size:14px;">
+            <i class="fas fa-calendar-alt me-1"></i>Season: {{ weather.season }}
+          </span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- General Crop Advisory -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header text-white" style="background:#0f5c35;">
+        <i class="fas fa-seedling me-2"></i>Crop Advisory for {{ crop }}
+      </div>
+      <div class="card-body">
+        {% if weather.temp > 35 %}
+        <div class="alert alert-danger p-2"><i class="fas fa-exclamation-triangle me-2"></i>High Temp! Ensure irrigation.</div>
+        {% elif weather.temp < 15 %}
+        <div class="alert alert-info p-2"><i class="fas fa-snowflake me-2"></i>Low Temp! Protect from frost.</div>
+        {% else %}
+        <div class="alert alert-success p-2"><i class="fas fa-check-circle me-2"></i>Optimal Temperature!</div>
+        {% endif %}
+
+        {% if weather.humidity > 80 %}
+        <div class="alert alert-warning p-2 mb-2"><i class="fas fa-water me-2"></i>High humidity — watch for fungal diseases.</div>
+        {% elif weather.humidity < 30 %}
+        <div class="alert alert-warning p-2 mb-2"><i class="fas fa-sun me-2"></i>Low humidity — increase irrigation.</div>
+        {% endif %}
+
+        <div class="p-3 rounded mt-3" style="background:#e8f5ee;">
+          <h6 class="fw-bold mb-1" style="color:#1a7a4a;">Season Tip:</h6>
+          <p class="mb-0 small">Adjust farming practices according to the current {{ weather.season }} season.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <!-- Irrigation Recommendation -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-primary text-white">
+        <i class="fas fa-tint me-2"></i>Irrigation Recommendation
+      </div>
+      <div class="card-body text-center d-flex flex-column justify-content-center">
+        {% if weather.rainfall < 10 %}
+          <h4 class="mb-3"><span class="badge bg-danger p-3 rounded-pill"><i class="fas fa-exclamation-circle me-2"></i>Immediate irrigation required</span></h4>
+        {% elif weather.rainfall <= 30 %}
+          <h4 class="mb-3"><span class="badge bg-warning text-dark p-3 rounded-pill"><i class="fas fa-info-circle me-2"></i>Moderate irrigation needed</span></h4>
+        {% else %}
+          <h4 class="mb-3"><span class="badge bg-success p-3 rounded-pill"><i class="fas fa-check-circle me-2"></i>No irrigation needed</span></h4>
+        {% endif %}
+        
+        {% if weather.temp > 35 %}
+          <p class="text-danger fw-bold mt-2"><i class="fas fa-arrow-up me-1"></i>Increase watering frequency due to high temperature.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Disease Risk Analysis -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-danger text-white">
+        <i class="fas fa-biohazard me-2"></i>Disease Risk Analysis
+      </div>
+      <div class="card-body">
+        {% set risk_found = false %}
+        
+        {% if weather.humidity > 80 and weather.temp >= 25 and weather.temp <= 35 %}
+          <div class="alert alert-danger"><i class="fas fa-skull-crossbones me-2"></i><strong>High Risk:</strong> Fungal infection risk is high.</div>
+          {% set risk_found = true %}
+        {% endif %}
+        
+        {% if weather.rainfall > 50 %}
+          <div class="alert alert-warning"><i class="fas fa-water me-2"></i><strong>High Risk:</strong> Root rot risk due to heavy rainfall.</div>
+          {% set risk_found = true %}
+        {% endif %}
+        
+        {% if weather.temp > 35 %}
+          <div class="alert alert-warning"><i class="fas fa-fire-alt me-2"></i><strong>High Risk:</strong> Leaf burn risk due to extreme heat.</div>
+          {% set risk_found = true %}
+        {% endif %}
+        
+        {% if not risk_found %}
+          <div class="alert alert-success text-center py-4">
+            <i class="fas fa-shield-alt fa-3x mb-3 text-success"></i>
+            <h5>Overall Disease Risk: Low</h5>
+            <p class="mb-0 small">Weather conditions are not currently favoring severe diseases.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5-Day Forecast -->
+<div class="card border-0 shadow-sm mt-4">
+  <div class="card-header text-white" style="background:#2980b9;">
+    <i class="fas fa-calendar-week me-2"></i>5-Day Forecast
+  </div>
+  <div class="card-body">
+    {% if weather.forecast and weather.forecast|length > 0 %}
+      <div class="row g-3">
+        {% for day in weather.forecast %}
+          <div class="col-sm-6 col-md-4 col-lg flex-fill">
+            <div class="p-3 text-center rounded shadow-sm border" style="background:#f8f9fa;">
+              <h6 class="fw-bold mb-3 text-primary">{{ day.date }}</h6>
+              <div class="fs-3 mb-2">{% if day.temp > 30 %}☀️{% elif day.rainfall > 0 %}🌧️{% else %}☁️{% endif %}</div>
+              <p class="fw-bold fs-5 mb-1">{{ day.temp }}°C</p>
+              <p class="small text-muted mb-1">{{ day.description }}</p>
+              <div class="d-flex justify-content-center gap-3 mt-3">
+                <small title="Rainfall"><i class="fas fa-tint text-info"></i> {{ day.rainfall }}mm</small>
+                <small title="Wind Speed"><i class="fas fa-wind text-secondary"></i> {{ day.wind }}m/s</small>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-4 text-muted">
+        <i class="fas fa-exclamation-circle fa-2x mb-2"></i>
+        <p>Forecast unavailable.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

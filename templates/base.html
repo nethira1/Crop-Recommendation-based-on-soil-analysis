@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Crop Recommendation System{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root{--green:#1a7a4a;--green-dark:#0f5c35;--green-light:#e8f5ee;--gold:#e6a817;}
+  body{background:#f4f6f4;font-family:'Segoe UI',sans-serif;}
+  .navbar{background:linear-gradient(90deg,#0f5c35,#1a7a4a);box-shadow:0 2px 10px rgba(0,0,0,0.15);}
+  .navbar-brand{font-weight:700;font-size:1.3rem;color:#fff!important;}
+  .navbar-brand span{color:#f0c040;}
+  .nav-link{color:rgba(255,255,255,0.9)!important;font-weight:500;}
+  .nav-link:hover,.nav-link.active{color:#f0c040!important;}
+  .sidebar{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.08);padding:0;overflow:hidden;position:sticky;top:80px;}
+  .sidebar-header{background:linear-gradient(135deg,#1a7a4a,#0f5c35);color:#fff;padding:16px 20px;font-weight:600;font-size:14px;}
+  .sidebar .nav-link{color:#444;padding:11px 20px;border-left:3px solid transparent;font-size:14px;transition:all .2s;}
+  .sidebar .nav-link:hover{background:#e8f5ee;color:#1a7a4a;border-left-color:#1a7a4a;}
+  .sidebar .nav-link.active{background:#e8f5ee;color:#1a7a4a;border-left-color:#1a7a4a;font-weight:600;}
+  .sidebar .nav-link i{width:22px;}
+  .main-card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.07);padding:28px;}
+  .page-header{border-bottom:2px solid #e8f5ee;padding-bottom:14px;margin-bottom:24px;}
+  .page-header h2{color:#1a7a4a;font-weight:700;margin:0;}
+  .page-header p{color:#666;margin:4px 0 0;font-size:14px;}
+  .btn-green{background:linear-gradient(135deg,#1a7a4a,#0f5c35);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-weight:600;}
+  .btn-green:hover{background:#0f5c35;color:#fff;transform:translateY(-1px);}
+  .badge-high{background:#fde8e8;color:#c0392b;border:1px solid #f5c6c6;}
+  .badge-medium{background:#fff3cd;color:#856404;border:1px solid #ffc107;}
+  .badge-low{background:#e8f5ee;color:#1a7a4a;border:1px solid #b2dfca;}
+  .stat-card{background:#fff;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.07);border-top:4px solid #1a7a4a;text-align:center;}
+  .stat-card .value{font-size:2rem;font-weight:700;color:#1a7a4a;}
+  .stat-card .label{font-size:13px;color:#666;margin-top:4px;}
+  .progress{height:12px;border-radius:8px;}
+  .progress-bar{background:linear-gradient(90deg,#1a7a4a,#27ae60);}
+  footer{text-align:center;padding:24px;color:#888;font-size:13px;margin-top:30px;}
+  @media(max-width:768px){.sidebar{display:none;}}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="/"><i class="fas fa-seedling me-2"></i><span>🌾</span> CropAdvisor</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <i class="fas fa-bars text-white"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto align-items-center gap-2">
+        {% if session.username %}
+          <li class="nav-item"><span class="nav-link"><i class="fas fa-user-circle me-1"></i>{{ session.username }}</span></li>
+          <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt me-1"></i>Logout</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="/login">Login</a></li>
+          <li class="nav-item"><a class="nav-link" href="/register">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid px-4 py-4">
+  <div class="row g-4">
+    {% if session.username %}
+    <div class="col-lg-2 col-md-3">
+      <div class="sidebar">
+        <div class="sidebar-header"><i class="fas fa-th-large me-2"></i>Modules</div>
+        <nav class="nav flex-column py-2">
+          <a class="nav-link {% if request.path=='/input' %}active{% endif %}" href="/input"><i class="fas fa-keyboard"></i> Input Values</a>
+          <a class="nav-link {% if request.path=='/predict' %}active{% endif %}" href="/predict"><i class="fas fa-brain"></i> Predict Crop</a>
+          <hr class="my-1 mx-3">
+          <a class="nav-link {% if request.path=='/weather' %}active{% endif %}" href="/weather"><i class="fas fa-cloud-sun"></i> Weather Advisory</a>
+          <a class="nav-link {% if request.path=='/soil-dashboard' %}active{% endif %}" href="/soil-dashboard"><i class="fas fa-chart-bar"></i> Soil Dashboard</a>
+          <a class="nav-link {% if request.path=='/soil-map' %}active{% endif %}" href="/soil-map"><i class="fas fa-map-marked-alt"></i> Interactive Soil Map</a>
+          <a class="nav-link {% if request.path.startswith('/market-price') %}active{% endif %}" href="/market-price/Rice"><i class="fas fa-store-alt"></i> Market Prices</a>
+          <a class="nav-link {% if request.path=='/disease-detection' %}active{% endif %}" href="/disease-detection"><i class="fas fa-stethoscope"></i> Disease Detection</a>
+          <a class="nav-link {% if request.path=='/profit' %}active{% endif %}" href="/profit"><i class="fas fa-rupee-sign"></i> Profit Calculator</a>
+          <a class="nav-link {% if request.path=='/fertilizer' %}active{% endif %}" href="/fertilizer"><i class="fas fa-flask"></i> Fertilizer Guide</a>
+          <a class="nav-link {% if request.path=='/pest-alert' %}active{% endif %}" href="/pest-alert"><i class="fas fa-bug"></i> Pest Alert</a>
+          <a class="nav-link {% if request.path=='/compare' %}active{% endif %}" href="/compare"><i class="fas fa-balance-scale"></i> Compare Crops</a>
+          <hr class="my-1 mx-3">
+          <a class="nav-link {% if request.path=='/farmer-chatbot' %}active{% endif %}" href="/farmer-chatbot"><i class="fas fa-robot"></i> AI Chatbot</a>
+          <a class="nav-link {% if request.path=='/farmer-profile' %}active{% endif %}" href="/farmer-profile"><i class="fas fa-user-circle"></i> Farmer Profile</a>
+          <a class="nav-link {% if request.path=='/farmer-history' %}active{% endif %}" href="/farmer-history"><i class="fas fa-history"></i> My History</a>
+        </nav>
+      </div>
+    </div>
+    <div class="col-lg-10 col-md-9">
+    {% else %}
+    <div class="col-12">
+    {% endif %}
+      <div class="main-card">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p><i class="fas fa-leaf text-success me-1"></i> Crop Recommendation System &copy; 2024 &nbsp;|&nbsp; Built with Python &amp; Flask</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

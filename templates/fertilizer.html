@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Fertilizer Recommendation{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fas fa-flask me-2"></i>Fertilizer Recommendation</h2>
+  <p>Based on your soil NPK values for <strong style="color:#1a7a4a;">{{ crop }}</strong></p>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead style="background:#e8f5ee;">
+      <tr>
+        <th>#</th><th>Fertilizer</th><th>Dosage</th><th>Application Stage</th><th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in recs %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><strong>{{ r.name }}</strong></td>
+      <td>{{ r.dose }}</td>
+      <td><span class="badge bg-secondary">{{ r.stage }}</span></td>
+      <td>
+        {% if r.status == 'Apply Now' %}
+          <span class="badge badge-high px-3 py-2">🔴 Apply Now</span>
+        {% elif r.status == 'Moderate' %}
+          <span class="badge badge-medium px-3 py-2">🟡 Moderate</span>
+        {% elif r.status == 'Adequate' %}
+          <span class="badge badge-low px-3 py-2">🟢 Adequate</span>
+        {% else %}
+          <span class="badge bg-info text-white px-3 py-2">ℹ️ {{ r.status }}</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="alert mt-3" style="background:#e8f5ee;border-color:#b2dfca;">
+  <strong><i class="fas fa-exclamation-circle me-2 text-success"></i>Important:</strong>
+  Always consult a local agriculture officer before applying fertilizers. Quantities may vary by soil type and crop variety.
+</div>
+{% endblock %}

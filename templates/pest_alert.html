@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Pest & Disease Alert{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fas fa-bug me-2"></i>Pest & Disease Alert</h2>
+  <p>Common threats for <strong style="color:#1a7a4a;">{{ crop }}</strong> this season</p>
+</div>
+
+<div class="row g-4">
+{% for pest in pests %}
+<div class="col-md-6">
+  <div class="card border-0 shadow-sm h-100">
+    <div class="card-header d-flex justify-content-between align-items-center
+      {% if pest.risk=='High' %}text-white{% else %}{% endif %}"
+      style="background:{% if pest.risk=='High' %}#fde8e8{% elif pest.risk=='Medium' %}#fff3cd{% else %}#e8f5ee{% endif %};">
+      <span class="fw-bold" style="color:{% if pest.risk=='High' %}#c0392b{% elif pest.risk=='Medium' %}#856404{% else %}#1a7a4a{% endif %};">
+        {% if pest.risk=='High' %}🔴{% elif pest.risk=='Medium' %}🟡{% else %}🟢{% endif %}
+        {{ pest.name }}
+      </span>
+      <span class="badge {% if pest.risk=='High' %}badge-high{% elif pest.risk=='Medium' %}badge-medium{% else %}badge-low{% endif %} px-3">
+        {{ pest.risk }} Risk
+      </span>
+    </div>
+    <div class="card-body">
+      <p class="mb-2"><strong><i class="fas fa-prescription-bottle me-1 text-danger"></i>Remedy:</strong><br>
+        <span class="text-muted small">{{ pest.remedy }}</span></p>
+      <p class="mb-0"><strong><i class="fas fa-shield-alt me-1 text-success"></i>Prevention:</strong><br>
+        <span class="text-muted small">{{ pest.prevention }}</span></p>
+    </div>
+  </div>
+</div>
+{% endfor %}
+</div>
+
+<div class="alert mt-4" style="background:#fff3cd;border-color:#ffc107;">
+  <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+  <strong>Note:</strong> Chemical recommendations are general guidelines. Follow label instructions and consult a plant protection officer.
+</div>
+{% endblock %}
